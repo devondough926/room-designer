@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+  <title><%= title %></title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/styles/styles.css" />
+
+  <!-- Three.js + TransformControls (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="sidebar">
+      <div style="position:absolute; top:12px; left:340px; z-index:5;">
+  <% if (currentUser) { %>
+    <span style="font-size:12px; color:#bbb; margin-right:8px;">Signed in as <%= currentUser.username || currentUser.email %></span>
+    <form method="POST" action="/logout" style="display:inline;">
+      <button class="control-btn" type="submit">Logout</button>
+    </form>
+  <% } else { %>
+    <a class="control-btn" href="/login">Login</a>
+  <% } %>
+</div>
+      <h1>Room Designer</h1>
+
+      <div class="section">
+        <div class="section-title">Room Dimensions</div>
+        <div class="input-group">
+          <label>Width (m)</label>
+          <input type="number" id="room-width" value="6" min="2" max="20" step="0.1">
+        </div>
+        <div class="input-group">
+          <label>Length (m)</label>
+          <input type="number" id="room-length" value="8" min="2" max="20" step="0.1">
+        </div>
+        <div class="input-group">
+          <label>Height (m)</label>
+          <input type="number" id="room-height" value="3" min="2" max="5" step="0.1">
+        </div>
+        <div class="dimensions-display">
+          <span>Room Volume: <span id="volume">144.0</span> m³</span>
+        </div>
+      </div>
+      
+
+      <div class="section">
+        <div class="section-title">Furniture</div>
+        <div class="furniture-grid">
+          <div class="furniture-item" data-type="chair"><div>Chair</div><small style="color:#888;">0.6×0.6×1.0m</small></div>
+          <div class="furniture-item" data-type="table"><div>Table</div><small style="color:#888;">1.2×0.8×0.75m</small></div>
+          <div class="furniture-item" data-type="sofa"><div>Sofa</div><small style="color:#888;">2.0×0.8×0.8m</small></div>
+          <div class="furniture-item" data-type="bed"><div>Bed</div><small style="color:#888;">2.0×1.5×0.5m</small></div>
+          <div class="furniture-item" data-type="wardrobe"><div>Wardrobe</div><small style="color:#888;">1.2×0.6×2.0m</small></div>
+          <div class="furniture-item" data-type="desk"><div>Desk</div><small style="color:#888;">1.4×0.7×0.75m</small></div>
+          <div class="furniture-item" data-type="custom"><div>Custom</div><small style="color:#888;">Set dimensions</small></div>
+        </div>
+      </div>
+      
+
+      <div class="section" id="custom-section" style="display:none;">
+        <div class="section-title">Custom Furniture</div>
+        <div class="input-group"><label>Name</label><input type="text" id="custom-name" value="Custom Item" placeholder="Enter name"></div>
+        <div class="input-group"><label>Width (m)</label><input type="number" id="custom-width" value="1.0" min="0.1" max="5" step="0.1"></div>
+        <div class="input-group"><label>Depth (m)</label><input type="number" id="custom-depth" value="0.8" min="0.1" max="5" step="0.1"></div>
+        <div class="input-group"><label>Height (m)</label><input type="number" id="custom-height" value="0.75" min="0.1" max="4" step="0.1"></div>
+        <div class="input-group"><label>Color</label><input type="color" id="custom-color" value="#8B4513" style="height:40px;"></div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div id="canvas-container"></div>
+
+      <div class="controls">
+        <div class="section-title" style="border:none; margin:0 0 8px 0;">Viewport / Edit</div>
+        <div class="button-row">
+          <button class="control-btn" id="reset-view">Reset View</button>
+          <button class="control-btn" id="delete-selected">Delete Item</button>
+          <button class="control-btn" id="clear-room">Clear Room</button>
+        </div>
+
+        <div class="button-row" style="margin-top:10px;">
+          <button class="control-btn" id="toggle-grid">Toggle Grid</button>
+          <label style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:11px; color:#bbb;">Grid (m)</span>
+            <input class="control-input" type="number" id="grid-size" value="0.5" min="0.1" max="5" step="0.1">
+          </label>
+          <button class="control-btn" id="toggle-snap">Snap: Off</button>
+        </div>
+
+        <div class="button-row" style="margin-top:10px;">
+          <button class="control-btn" id="mode-translate">Translate</button>
+          <button class="control-btn" id="mode-rotate">Rotate</button>
+          <button class="control-btn" id="mode-scale">Scale</button>
+          <button class="control-btn" id="detach-gizmo">Detach Gizmo</button>
+        </div>
+      </div>
+
+      <div class="status">
+        <span id="status-text">Click furniture type, then click in room to place. Left-click and drag to move furniture.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- App JS -->
+  <script src="/js/app.js"></script>
+</body>
+</html>

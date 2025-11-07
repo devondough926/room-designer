@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="/styles/styles.css">
+</head>
+<body>
+  <div class="container" style="display:block; padding:24px;">
+    <h1>Login</h1>
+
+    <!-- Login form posts to /login -->
+    <form method="POST" action="/login" style="max-width:320px;">
+      <div class="input-group">
+        <label>Username</label>
+        <input name="username" required>
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input name="password" type="password" required>
+      </div>
+      <button class="control-btn" type="submit">Login</button>
+    </form>
+
+    <p style="margin-top:16px;">
+      Don’t have an account?
+      <a class="control-btn" href="/register">Register</a>
+    </p>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <p style="color:#ff6b6b; margin-top:10px;"><%= error %></p>
+    <% } %>
+
+    <!-- Optional Google sign-in button -->
+    <div style="margin-top:16px;">
+      <a class="control-btn" href="/auth/google">Sign in with Google</a>
+    </div>
+  </div>
+</body>
+</html>
