@@ -11,9 +11,10 @@
   <!-- Styles -->
   <link rel="stylesheet" href="/styles/styles.css" />
 
-  <!-- Three.js + TransformControls (CDN) -->
+  <!-- Three.js + TransformControls + GLTFLoader (CDN) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 </head>
 <body>
   <div class="container">
@@ -72,33 +73,127 @@
         <div class="input-group"><label>Height (m)</label><input type="number" id="custom-height" value="0.75" min="0.1" max="4" step="0.1"></div>
         <div class="input-group"><label>Color</label><input type="color" id="custom-color" value="#8B4513" style="height:40px;"></div>
       </div>
+
+      <div class="section">
+        <div class="section-title">Lighting</div>
+        <div class="furniture-grid">
+          <div class="light-item" data-type="point">
+            <div>Point Light</div>
+            <small style="color:#888;">Omnidirectional</small>
+          </div>
+          <div class="light-item" data-type="spot">
+            <div>Spot Light</div>
+            <small style="color:#888;">Directional cone</small>
+          </div>
+          <div class="light-item" data-type="lamp">
+            <div>Floor Lamp</div>
+            <small style="color:#888;">Standing lamp</small>
+          </div>
+        </div>
+        
+        <div id="light-config" style="display:none; margin-top:15px;">
+          <div class="input-group">
+            <label>Light Color</label>
+            <input type="color" id="light-color" value="#ffffff">
+          </div>
+          <div class="input-group">
+            <label>Intensity</label>
+            <input type="range" id="light-intensity" min="0.1" max="2" step="0.1" value="1">
+            <span id="intensity-value" style="color:#888; font-size:11px;">1.0</span>
+          </div>
+          <div class="input-group">
+            <label>Height (m)</label>
+            <input type="number" id="light-height" value="2.0" min="0.5" max="4" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Import Custom Model (Optional)</div>
+        <div class="input-group">
+          <label>Upload 3D Model (.glb, .gltf)</label>
+          <input type="file" id="model-upload" accept=".glb,.gltf">
+        </div>
+        <div class="input-group">
+          <label>Model Name</label>
+          <input type="text" id="model-name" placeholder="My Custom Model" value="Custom Model">
+        </div>
+        <button class="control-btn" id="load-model-btn">Load & Place Model</button>
+        <small style="color:#888; font-size:10px; display:block; margin-top:8px;">
+          Get free models from <a href="https://sketchfab.com" target="_blank" style="color:#66b3ff;">Sketchfab</a>
+        </small>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Save / Load</div>
+        
+        <div class="button-row" style="margin-bottom:10px;">
+          <button class="control-btn" id="save-project-btn" style="flex:1;">💾 Save Design</button>
+          <button class="control-btn" id="load-projects-btn" style="flex:1;">📂 My Designs</button>
+        </div>
+
+        <div id="save-form" style="display:none; margin-top:10px;">
+          <div class="input-group">
+            <label>Design Name</label>
+            <input type="text" id="project-title" placeholder="My Living Room" value="Untitled Design">
+          </div>
+          <div class="button-row">
+            <button class="control-btn" id="confirm-save-btn">Save</button>
+            <button class="control-btn" id="cancel-save-btn">Cancel</button>
+          </div>
+          <small id="save-message" style="color:#888; font-size:11px; display:block; margin-top:8px;"></small>
+        </div>
+
+        <div id="projects-list" style="display:none; margin-top:10px;">
+          <div id="projects-container" style="max-height:300px; overflow-y:auto;">
+            <!-- Projects will be loaded here -->
+          </div>
+          <button class="control-btn" id="close-projects-btn" style="margin-top:10px;">Close</button>
+        </div>
+      </div>
     </div>
 
     <div class="main-content">
       <div id="canvas-container"></div>
 
       <div class="controls">
-        <div class="section-title" style="border:none; margin:0 0 8px 0;">Viewport / Edit</div>
-        <div class="button-row">
-          <button class="control-btn" id="reset-view">Reset View</button>
-          <button class="control-btn" id="delete-selected">Delete Item</button>
-          <button class="control-btn" id="clear-room">Clear Room</button>
+        <div class="control-section">
+          <div class="control-section-title">Camera</div>
+          <div class="button-row">
+            <button class="control-btn" id="reset-view">Reset View</button>
+          </div>
         </div>
 
-        <div class="button-row" style="margin-top:10px;">
-          <button class="control-btn" id="toggle-grid">Toggle Grid</button>
-          <label style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:11px; color:#bbb;">Grid (m)</span>
-            <input class="control-input" type="number" id="grid-size" value="0.5" min="0.1" max="5" step="0.1">
-          </label>
-          <button class="control-btn" id="toggle-snap">Snap: Off</button>
+        <div class="control-section">
+          <div class="control-section-title">Grid</div>
+          <div class="button-row">
+            <button class="control-btn" id="toggle-grid">Hide Grid</button>
+            <button class="control-btn" id="toggle-snap">Snap: Off</button>
+          </div>
+          <div class="button-row" style="margin-top:8px;">
+            <label style="display:flex; align-items:center; gap:6px; flex:1;">
+              <span style="font-size:11px; color:#bbb;">Size (m)</span>
+              <input class="control-input" type="number" id="grid-size" value="0.5" min="0.1" max="5" step="0.1">
+            </label>
+          </div>
         </div>
 
-        <div class="button-row" style="margin-top:10px;">
-          <button class="control-btn" id="mode-translate">Translate</button>
-          <button class="control-btn" id="mode-rotate">Rotate</button>
-          <button class="control-btn" id="mode-scale">Scale</button>
-          <button class="control-btn" id="detach-gizmo">Detach Gizmo</button>
+        <div class="control-section">
+          <div class="control-section-title">Transform Mode</div>
+          <div class="button-row">
+            <button class="control-btn mode-btn active" id="mode-translate">Move</button>
+            <button class="control-btn mode-btn" id="mode-rotate">Rotate</button>
+            <button class="control-btn mode-btn" id="mode-scale">Scale</button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="control-section-title">Selection</div>
+          <div class="button-row">
+            <button class="control-btn" id="delete-selected">Delete</button>
+            <button class="control-btn" id="clear-room">Clear All</button>
+            <button class="control-btn" id="detach-gizmo">Deselect</button>
+          </div>
         </div>
       </div>
 
